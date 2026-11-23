@@ -6,6 +6,11 @@ obj/
 *.suo
 *.log
 data/
+samples/
+FaceData/
+*.jpg
+*.jpeg
+*.bmp
 recordings/
 *.wav
 *.mp3

@@ -4,7 +4,8 @@ namespace YMH219_FaceRecognition;
 
 public sealed class FaceSampleStore
 {
-    private readonly string _root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "YMH219", "FaceRecognition", "samples");
+    private readonly string _root;
+    public FaceSampleStore(string? root = null) => _root = root ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "YMH219", "FaceRecognition", "samples");
     public string Root => _root;
 
     public void Add(string personName, Mat normalizedFace)

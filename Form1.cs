@@ -5,7 +5,7 @@ namespace YMH219_FaceRecognition;
 
 public partial class Form1 : Form
 {
-    private readonly FaceSampleStore _samples = new();
+    private readonly FaceSampleStore _samples;
     private readonly FaceAnalyzer _analyzer;
     private readonly System.Windows.Forms.Timer _cameraTimer = new() { Interval = 70 };
     private VideoCapture? _camera;
@@ -17,9 +17,12 @@ public partial class Form1 : Form
     private Label _status = null!, _result = null!, _requirements = null!;
     private Button _cameraButton = null!;
 
-    public Form1()
+    public Form1() : this(new FaceSampleStore()) { }
+
+    public Form1(FaceSampleStore sampleStore)
     {
         InitializeComponent();
+        _samples = sampleStore;
         var cascadePath = Path.Combine(AppContext.BaseDirectory, "Assets", "haarcascade_frontalface_default.xml");
         _analyzer = new FaceAnalyzer(cascadePath);
         BuildInterface(); RefreshClasses();
@@ -46,7 +49,7 @@ public partial class Form1 : Form
         side.Controls.Add(Caption("YEREL ÖRNEKLER · HER ETİKETTE EN AZ 2"), 0, 5);
         _classList = new ListBox { Dock = DockStyle.Fill, BorderStyle = BorderStyle.None, BackColor = Color.FromArgb(248, 250, 247), Font = new Font("Segoe UI", 9), ForeColor = Color.FromArgb(54, 77, 61) }; side.Controls.Add(_classList, 0, 6);
         _requirements = new Label { Text = "En az 2 etiket ve her etikette 2 yüz örneği gerekir.", Dock = DockStyle.Fill, Font = new Font("Segoe UI", 8), ForeColor = Color.FromArgb(119, 134, 118), TextAlign = ContentAlignment.MiddleLeft }; side.Controls.Add(_requirements, 0, 7);
-        var privacy = new Label { Text = "Örnekler yalnızca bu cihazdaki AppData klasörüne kaydedilir. Fotoğraf seçme ile tanıma, eğitim verisine otomatik ekleme yapmaz.", Dock = DockStyle.Fill, Font = new Font("Segoe UI", 8), ForeColor = Color.FromArgb(102, 122, 106) }; side.Controls.Add(privacy, 0, 8);
+        var privacy = new Label { Text = "Yüz örnekleri bu cihazdaki AppData'da tutulur. Test fotoğrafı otomatik eklenmez.", Dock = DockStyle.Fill, Font = new Font("Segoe UI", 8), ForeColor = Color.FromArgb(102, 122, 106) }; side.Controls.Add(privacy, 0, 8);
 
         var main = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 3, ColumnCount = 1, BackColor = Color.White, Padding = new Padding(18) }; main.RowStyles.Add(new RowStyle(SizeType.Absolute, 45)); main.RowStyles.Add(new RowStyle(SizeType.Percent, 100)); main.RowStyles.Add(new RowStyle(SizeType.Absolute, 88)); root.Controls.Add(main, 1, 1);
         var toolbar = new Panel { Dock = DockStyle.Fill };

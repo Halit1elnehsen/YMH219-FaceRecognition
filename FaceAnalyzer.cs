@@ -25,9 +25,9 @@ public sealed class FaceAnalyzer : IDisposable
         using var gray = new Mat();
         if (image.Channels() == 1) image.CopyTo(gray); else Cv2.CvtColor(image, gray, ColorConversionCodes.BGR2GRAY);
         Cv2.EqualizeHist(gray, gray);
-        var regions = _cascade.DetectMultiScale(gray, 1.12, 5, HaarDetectionTypes.ScaleImage, new OpenCvSharp.Size(54, 54));
+        var regions = _cascade.DetectMultiScale(gray, 1.12, 8, HaarDetectionTypes.ScaleImage, new OpenCvSharp.Size(64, 64));
         var matches = new List<FaceMatch>(regions.Length);
-        foreach (var region in regions)
+        foreach (var region in regions.OrderByDescending(r => r.Width * r.Height))
         {
             using var crop = new Mat(gray, region);
             using var normalized = Normalize(crop);
