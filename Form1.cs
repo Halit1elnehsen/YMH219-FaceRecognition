@@ -12,9 +12,11 @@ public partial class Form1 : Form
     private Mat? _currentFrame;
     private IReadOnlyList<FaceMatch> _lastMatches = [];
     private PictureBox _preview = null!;
+    private Label _previewPlaceholder = null!;
     private TextBox _label = null!;
     private ListBox _classList = null!;
     private Label _status = null!, _result = null!, _requirements = null!;
+    private Label _modelBadge = null!;
     private Button _cameraButton = null!;
 
     public Form1() : this(new FaceSampleStore()) { }
@@ -33,38 +35,46 @@ public partial class Form1 : Form
 
     private void BuildInterface()
     {
-        Text = "Yerel Yüz Atölyesi — YMH219"; StartPosition = FormStartPosition.CenterScreen; MinimumSize = new System.Drawing.Size(900, 620); ClientSize = new System.Drawing.Size(1180, 790); BackColor = Color.FromArgb(243, 245, 242);
-        var root = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(24), ColumnCount = 2, RowCount = 2 }; root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 330)); root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); root.RowStyles.Add(new RowStyle(SizeType.Absolute, 82)); root.RowStyles.Add(new RowStyle(SizeType.Percent, 100)); Controls.Add(root);
-        var header = new Panel { Dock = DockStyle.Fill };
-        header.Controls.Add(new Label { Text = "YEREL YÜZ ATÖLYESİ", Font = new Font("Segoe UI", 20, FontStyle.Bold), ForeColor = Color.FromArgb(46, 68, 56), AutoSize = true, Location = new System.Drawing.Point(0, 0) });
-        header.Controls.Add(new Label { Text = "ALGILAMA  /  GÖNÜLLÜ ÖRNEKLER  /  YEREL EĞİTİM", Font = new Font("Segoe UI", 8, FontStyle.Bold), ForeColor = Color.FromArgb(128, 151, 127), AutoSize = true, Location = new System.Drawing.Point(3, 45) }); root.Controls.Add(header); root.SetColumnSpan(header, 2);
+        Text = "Yerel Yüz Atölyesi — YMH219"; StartPosition = FormStartPosition.CenterScreen; MinimumSize = new System.Drawing.Size(960, 680); ClientSize = new System.Drawing.Size(1240, 820); BackColor = Color.FromArgb(231, 238, 234); Font = new Font("Segoe UI", 9.5f);
+        var root = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(18), ColumnCount = 2, RowCount = 2 }; root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 330)); root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); root.RowStyles.Add(new RowStyle(SizeType.Absolute, 88)); root.RowStyles.Add(new RowStyle(SizeType.Percent, 100)); Controls.Add(root);
+        var header = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(30, 63, 53), Padding = new Padding(18, 10, 18, 8) };
+        header.Controls.Add(new Label { Text = "Yerel Yüz Atölyesi", Font = new Font("Segoe UI", 20, FontStyle.Bold), ForeColor = Color.FromArgb(248, 249, 239), AutoSize = true, Location = new System.Drawing.Point(18, 8) });
+        header.Controls.Add(new Label { Text = "Görüntüyü incele, gönüllü örnekleri grupla, cihazında eğit.", Font = new Font("Segoe UI", 9), ForeColor = Color.FromArgb(195, 216, 194), AutoSize = true, Location = new System.Drawing.Point(21, 52) });
+        _modelBadge = new Label { Text = "MODEL BEKLİYOR", Font = new Font("Segoe UI", 8.5f, FontStyle.Bold), ForeColor = Color.FromArgb(255, 223, 160), AutoSize = true, Anchor = AnchorStyles.Top | AnchorStyles.Right, Location = new System.Drawing.Point(850, 34) };
+        header.Controls.Add(_modelBadge); header.Resize += (_, _) => _modelBadge.Left = header.ClientSize.Width - _modelBadge.Width - 18; root.Controls.Add(header); root.SetColumnSpan(header, 2);
 
-        var side = new TableLayoutPanel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(18), RowCount = 9, ColumnCount = 1, Margin = new Padding(0, 0, 14, 0) };
-        side.RowStyles.Add(new RowStyle(SizeType.Absolute, 30)); side.RowStyles.Add(new RowStyle(SizeType.Absolute, 38)); side.RowStyles.Add(new RowStyle(SizeType.Absolute, 50)); side.RowStyles.Add(new RowStyle(SizeType.Absolute, 50)); side.RowStyles.Add(new RowStyle(SizeType.Absolute, 46)); side.RowStyles.Add(new RowStyle(SizeType.Absolute, 30)); side.RowStyles.Add(new RowStyle(SizeType.Percent, 100)); side.RowStyles.Add(new RowStyle(SizeType.Absolute, 40)); side.RowStyles.Add(new RowStyle(SizeType.Absolute, 62)); root.Controls.Add(side, 0, 1);
+        var sideCard = new SurfacePanel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(252, 253, 249), Padding = new Padding(16), Margin = new Padding(0, 0, 14, 0), CornerRadius = 17, OutlineColor = Color.FromArgb(212, 224, 211) };
+        var side = new TableLayoutPanel { Dock = DockStyle.Fill, BackColor = Color.Transparent, Padding = new Padding(4), RowCount = 9, ColumnCount = 1 };
+        side.RowStyles.Add(new RowStyle(SizeType.Absolute, 30)); side.RowStyles.Add(new RowStyle(SizeType.Absolute, 38)); side.RowStyles.Add(new RowStyle(SizeType.Absolute, 50)); side.RowStyles.Add(new RowStyle(SizeType.Absolute, 50)); side.RowStyles.Add(new RowStyle(SizeType.Absolute, 46)); side.RowStyles.Add(new RowStyle(SizeType.Absolute, 30)); side.RowStyles.Add(new RowStyle(SizeType.Percent, 100)); side.RowStyles.Add(new RowStyle(SizeType.Absolute, 40)); side.RowStyles.Add(new RowStyle(SizeType.Absolute, 62));
+        sideCard.Controls.Add(side); root.Controls.Add(sideCard, 0, 1);
         side.Controls.Add(Caption("KİŞİ ETİKETİ"), 0, 0);
         _label = new TextBox { Dock = DockStyle.Fill, Font = new Font("Segoe UI", 10), PlaceholderText = "Örn. Gönüllü A" }; side.Controls.Add(_label, 0, 1);
-        var choose = ActionButton("GÖRÜNTÜ SEÇ  ·  TEST ET", Color.FromArgb(50, 121, 94)); choose.Click += (_, _) => ChooseImage(); side.Controls.Add(choose, 0, 2);
-        var add = ActionButton("BU YÜZÜ ETİKETE EKLE", Color.FromArgb(231, 239, 230), Color.FromArgb(54, 86, 65)); add.Click += (_, _) => AddCurrentSample(); side.Controls.Add(add, 0, 3);
-        var train = ActionButton("MODELİ EĞİT", Color.FromArgb(232, 225, 204), Color.FromArgb(106, 83, 52)); train.Click += (_, _) => TrainModel(); side.Controls.Add(train, 0, 4);
+        var choose = ActionButton("Görüntü seç ve test et", Color.FromArgb(36, 119, 91)); choose.Click += (_, _) => ChooseImage(); side.Controls.Add(choose, 0, 2);
+        var add = ActionButton("Bu yüzü etikete ekle", Color.FromArgb(214, 231, 215), Color.FromArgb(42, 81, 59)); add.Click += (_, _) => AddCurrentSample(); side.Controls.Add(add, 0, 3);
+        var train = ActionButton("Modeli eğit", Color.FromArgb(238, 199, 115), Color.FromArgb(62, 58, 42)); train.Click += (_, _) => TrainModel(); side.Controls.Add(train, 0, 4);
         side.Controls.Add(Caption("YEREL ÖRNEKLER · HER ETİKETTE EN AZ 2"), 0, 5);
-        _classList = new ListBox { Dock = DockStyle.Fill, BorderStyle = BorderStyle.None, BackColor = Color.FromArgb(248, 250, 247), Font = new Font("Segoe UI", 9), ForeColor = Color.FromArgb(54, 77, 61) }; side.Controls.Add(_classList, 0, 6);
+        _classList = new ListBox { Dock = DockStyle.Fill, BorderStyle = BorderStyle.None, BackColor = Color.FromArgb(240, 246, 239), Font = new Font("Segoe UI", 9.5f), ForeColor = Color.FromArgb(44, 73, 53), IntegralHeight = false }; side.Controls.Add(_classList, 0, 6);
         _requirements = new Label { Text = "En az 2 etiket ve her etikette 2 yüz örneği gerekir.", Dock = DockStyle.Fill, Font = new Font("Segoe UI", 8), ForeColor = Color.FromArgb(119, 134, 118), TextAlign = ContentAlignment.MiddleLeft }; side.Controls.Add(_requirements, 0, 7);
         var privacy = new Label { Text = "Yüz örnekleri bu cihazdaki AppData'da tutulur. Test fotoğrafı otomatik eklenmez.", Dock = DockStyle.Fill, Font = new Font("Segoe UI", 8), ForeColor = Color.FromArgb(102, 122, 106) }; side.Controls.Add(privacy, 0, 8);
 
-        var main = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 3, ColumnCount = 1, BackColor = Color.White, Padding = new Padding(18) }; main.RowStyles.Add(new RowStyle(SizeType.Absolute, 45)); main.RowStyles.Add(new RowStyle(SizeType.Percent, 100)); main.RowStyles.Add(new RowStyle(SizeType.Absolute, 88)); root.Controls.Add(main, 1, 1);
+        var mainCard = new SurfacePanel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(251, 253, 249), Padding = new Padding(16), CornerRadius = 17, OutlineColor = Color.FromArgb(212, 224, 211) };
+        var main = new TableLayoutPanel { Dock = DockStyle.Fill, BackColor = Color.Transparent, RowCount = 3, ColumnCount = 1 }; main.RowStyles.Add(new RowStyle(SizeType.Absolute, 52)); main.RowStyles.Add(new RowStyle(SizeType.Percent, 100)); main.RowStyles.Add(new RowStyle(SizeType.Absolute, 92)); mainCard.Controls.Add(main); root.Controls.Add(mainCard, 1, 1);
         var toolbar = new Panel { Dock = DockStyle.Fill };
-        _cameraButton = ActionButton("KAMERAYI BAŞLAT", Color.FromArgb(44, 83, 73)); _cameraButton.Dock = DockStyle.Left; _cameraButton.Width = 180; _cameraButton.Click += (_, _) => ToggleCamera(); toolbar.Controls.Add(_cameraButton);
-        var select = ActionButton("GÖRÜNTÜ SEÇ", Color.FromArgb(236, 240, 233), Color.FromArgb(62, 84, 69)); select.Dock = DockStyle.Right; select.Width = 140; select.Click += (_, _) => ChooseImage(); toolbar.Controls.Add(select);
+        _cameraButton = ActionButton("Kamerayı başlat", Color.FromArgb(34, 79, 67)); _cameraButton.Dock = DockStyle.Left; _cameraButton.Width = 180; _cameraButton.Click += (_, _) => ToggleCamera(); toolbar.Controls.Add(_cameraButton);
+        var select = ActionButton("Görüntü seç", Color.FromArgb(221, 233, 219), Color.FromArgb(48, 78, 56)); select.Dock = DockStyle.Right; select.Width = 140; select.Click += (_, _) => ChooseImage(); toolbar.Controls.Add(select);
         main.Controls.Add(toolbar, 0, 0);
-        _preview = new PictureBox { Dock = DockStyle.Fill, BackColor = Color.FromArgb(232, 237, 231), SizeMode = PictureBoxSizeMode.Zoom, BorderStyle = BorderStyle.None }; main.Controls.Add(_preview, 0, 1);
+        var previewFrame = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(28, 44, 40), Padding = new Padding(2), Margin = new Padding(0, 8, 0, 10) };
+        _preview = new PictureBox { Dock = DockStyle.Fill, BackColor = Color.FromArgb(32, 51, 45), SizeMode = PictureBoxSizeMode.Zoom, BorderStyle = BorderStyle.None, AccessibleName = "Yüz görüntüsü ve algılama sonucu" }; previewFrame.Controls.Add(_preview);
+        _previewPlaceholder = new Label { Text = "Görüntü alanı hazır\nKamerayı başlatın veya bir dosya seçin\n\nYüzler yalnızca bu cihazda işlenir", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 11), ForeColor = Color.FromArgb(188, 210, 194), BackColor = Color.FromArgb(32, 51, 45), TabStop = false };
+        previewFrame.Controls.Add(_previewPlaceholder); main.Controls.Add(previewFrame, 0, 1);
         var foot = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 8, 0, 0) };
-        _result = new Label { Text = "Bekliyor · Bir görüntü seçin veya kamerayı açın.", Font = new Font("Segoe UI", 10, FontStyle.Bold), ForeColor = Color.FromArgb(46, 91, 68), Dock = DockStyle.Top, Height = 28 };
-        _status = new Label { Text = "OpenCV Haar yüz algılama · LBPH etiketleme", Font = new Font("Segoe UI", 8), ForeColor = Color.FromArgb(119, 134, 118), Dock = DockStyle.Bottom, Height = 25 };
+        _result = new Label { Text = "Görüntü bekleniyor · Kamera açın veya bir dosya seçin.", Font = new Font("Segoe UI", 10, FontStyle.Bold), ForeColor = Color.FromArgb(39, 87, 61), Dock = DockStyle.Top, Height = 31, AutoEllipsis = true };
+        _status = new Label { Text = "Algılama yüzü bulur · Eğitimden sonra etiket tahmini yapılır.", Font = new Font("Segoe UI", 8.5f), ForeColor = Color.FromArgb(91, 112, 92), Dock = DockStyle.Bottom, Height = 26, AutoEllipsis = true };
         foot.Controls.Add(_result); foot.Controls.Add(_status); main.Controls.Add(foot, 0, 2);
     }
 
     private static Label Caption(string text) => new() { Text = text, AutoSize = true, Dock = DockStyle.Fill, ForeColor = Color.FromArgb(113, 136, 114), Font = new Font("Segoe UI", 8, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft };
-    private static Button ActionButton(string text, Color back, Color? fore = null) => new() { Text = text, Height = 42, Dock = DockStyle.Fill, FlatStyle = FlatStyle.Flat, BackColor = back, ForeColor = fore ?? Color.White, Font = new Font("Segoe UI", 8, FontStyle.Bold), Cursor = Cursors.Hand, Margin = new Padding(0, 2, 0, 2) };
+    private static DepthButton ActionButton(string text, Color back, Color? fore = null) => new() { Text = text, Height = 44, Dock = DockStyle.Fill, BackColor = back, ForeColor = fore ?? Color.White, Font = new Font("Segoe UI", 8.5f, FontStyle.Bold), Margin = new Padding(0, 2, 0, 2) };
 
     private void ChooseImage()
     {
@@ -82,15 +92,17 @@ public partial class Form1 : Form
 
     private void SetCurrentFrame(Mat source)
     {
+        _previewPlaceholder.Visible = false;
         _currentFrame?.Dispose(); _currentFrame = source.Clone();
         using var annotated = source.Clone();
         _lastMatches = _analyzer.Analyze(annotated);
         ReplacePreview(BitmapConverter.ToBitmap(annotated));
-        if (_lastMatches.Count == 0) _result.Text = "Yüz bulunamadı · Daha aydınlık ve önden çekilmiş bir görüntü deneyin.";
+        if (_lastMatches.Count == 0) { _result.Text = "Yüz bulunamadı · Daha aydınlık ve önden çekilmiş bir görüntü deneyin."; _result.ForeColor = Color.FromArgb(154, 95, 48); }
         else
         {
             var first = _lastMatches[0];
             _result.Text = $"{_lastMatches.Count} yüz algılandı · {first.Label}" + (_analyzer.IsTrained ? $" · LBPH uzaklığı {first.Confidence:0.0} (düşük daha yakın)" : "");
+            _result.ForeColor = first.Label == "BİLİNMEYEN" ? Color.FromArgb(154, 81, 56) : Color.FromArgb(39, 87, 61);
         }
     }
 
@@ -129,6 +141,8 @@ public partial class Form1 : Form
             var low = _samples.GetClasses().Where(c => c.Count < 2).Select(c => c.Name).ToArray();
             _requirements.Text = low.Length == 0 ? "Eğitime hazır · Fotoğraf seçmek yalnızca test eder." : "Eksik örnek: " + string.Join(", ", low);
         }
+        _modelBadge.Text = _analyzer.IsTrained ? "MODEL EĞİTİLDİ" : _classList.Items.Count < 2 ? "ÖRNEK BEKLENİYOR" : "EĞİTİM İÇİN HAZIR";
+        _modelBadge.ForeColor = _analyzer.IsTrained ? Color.FromArgb(162, 235, 192) : Color.FromArgb(255, 223, 160);
     }
 
     private void ToggleCamera()
@@ -138,7 +152,7 @@ public partial class Form1 : Form
         {
             _camera = new VideoCapture(0);
             if (!_camera.IsOpened()) { _camera.Dispose(); _camera = null; ShowError("Kamera açılamadı. Başka bir uygulamanın kamerayı kullanmadığını ve aygıtın bağlı olduğunu kontrol edin."); return; }
-            _cameraButton.Text = "KAMERAYI DURDUR"; _cameraTimer.Start(); _status.Text = "Kamera canlı · Görüntü bu cihazda işleniyor.";
+            _cameraButton.Text = "Kamerayı durdur"; _cameraTimer.Start(); _status.Text = "Canlı kamera · Görüntü bu cihazda işleniyor.";
         }
         catch (Exception ex) { StopCamera(); ShowError($"Kamera başlatılamadı: {ex.Message}"); }
     }
@@ -156,7 +170,7 @@ public partial class Form1 : Form
     private void StopCamera()
     {
         _cameraTimer.Stop(); _camera?.Release(); _camera?.Dispose(); _camera = null;
-        if (_cameraButton is not null) _cameraButton.Text = "KAMERAYI BAŞLAT";
+        if (_cameraButton is not null) _cameraButton.Text = "Kamerayı başlat";
     }
     private void ReplacePreview(Image next) { var old = _preview.Image; _preview.Image = next; old?.Dispose(); }
     private void ShowError(string text) => MessageBox.Show(this, text, "Yüz atölyesi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
